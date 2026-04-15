@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI PROMPT EDITOR // MODERN v9</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap');
+
+        :root {
+            --primary-color: #38bdf8; 
+            --hover-color: #0284c7;
+            --danger-color: #ef4444;
+            --bg-color: #09090b;
+            --panel-bg: #18181b;
+            --textarea-bg: #09090b;
+            --text-color: #e4e4e7;
+            --label-color: #a1a1aa;
+            --help-text-color: #71717a;
+            --border-color: #27272a;
+            --font-family: 'Inter', 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+        }
+        
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            line-height: 1.6;
+        }
+        
+        .wrapper {
+            display: flex;
+            gap: 24px;
+            width: 100%;
+            max-width: 1100px;
+        }
+        
+        .panel {
+            background-color: var(--panel-bg);
+            padding: 32px;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .panel-editor { flex: 1.2; }
+        .panel-memo { flex: 1; }
+        
+        h2 {
+            font-size: 16px; /* 1.15倍 */
+            font-weight: 500;
+            margin-top: 0;
+            margin-bottom: 24px;
+            color: var(--text-color);
+            letter-spacing: 0.05em;
+        }
+
+        .form-group { margin-bottom: 24px; }
+        
+        label {
+            display: block;
+            font-weight: 400;
+            margin-bottom: 6px;
+            color: var(--label-color);
+            font-size: 14px; /* 1.15倍 */
+            letter-spacing: 0.02em;
+        }
+        
+        .help-text {
+            font-size: 13px; /* 1.15倍 */
+            color: var(--help-text-color);
+            margin-top: -4px;
+            margin-bottom: 8px;
+            display: block;
+            font-weight: 400;
+        }
+        
+        textarea, input[type="text"] {
+            width: 100%;
+            padding: 14px 16px; /* サイズに合わせて余白を拡大 */
+            background-color: var(--textarea-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 15px; /* 1.15倍 */
+            color: var(--text-color);
+            box-sizing: border-box;
+            font-family: inherit;
+            transition: all 0.2s ease;
+        }
+        
+        textarea:focus, input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 1px var(--primary-color);
+        }
+
+        .word-tag-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+            min-height: 30px;
+        }
+
+        .word-tag {
+            background-color: transparent;
+            color: var(--text-color);
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 14px; /* 1.15倍 */
+            font-weight: 400;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid var(--border-color);
+            transition: all 0.2s;
+        }
+
+        .word-tag:hover { border-color: var(--primary-color); color: var(--primary-color); }
+        .word-tag .delete-btn { color: var(--help-text-color); font-size: 16px; cursor: pointer; }
+        .word-tag .delete-btn:hover { color: var(--danger-color); }
+        .add-word-form { display: flex; gap: 8px; }
+
+        button {
+            border: none;
+            padding: 12px 18px; /* サイズに合わせて余白を拡大 */
+            border-radius: 6px;
+            font-size: 15px; /* 1.15倍 */
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: inherit;
+        }
+        
+        button.primary { background-color: var(--text-color); color: var(--bg-color); }
+        button.primary:hover { background-color: #ffffff; opacity: 0.9; }
+        button.secondary { background-color: var(--border-color); color: var(--text-color); }
+        button.secondary:hover { background-color: #3f3f46; }
+        button.danger { background-color: transparent; color: var(--help-text-color); border: 1px solid transparent; }
+        button.danger:hover { color: var(--danger-color); border-color: var(--danger-color); background-color: transparent;}
+        
+        .copy-btn {
+            width: 100%;
+            font-size: 16px; /* 1.15倍 */
+            padding: 16px;
+            margin-top: auto;
+            letter-spacing: 0.05em;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
+        }
+        
+        .tab-btn {
+            background-color: transparent;
+            color: var(--help-text-color);
+            border: none;
+            padding: 8px 14px;
+            border-radius: 4px;
+            font-size: 14px; /* 1.15倍 */
+            font-weight: 400;
+            cursor: pointer;
+        }
+        
+        .tab-btn:hover { color: var(--text-color); }
+        .tab-btn.active { color: var(--text-color); background-color: var(--border-color); }
+
+        .memo-textarea { display: none; flex-grow: 1; min-height: 400px; resize: none; }
+        .memo-textarea.active { display: block; }
+
+        .backup-area {
+            margin-top: 32px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .backup-controls {
+            display: flex;
+            gap: 10px;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .backup-btn {
+            background-color: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--label-color);
+            font-size: 13px; /* 1.15倍 */
+            padding: 6px 12px;
+            font-weight: 400;
+        }
+
+        .backup-btn:hover { border-color: var(--text-color); color: var(--text-color); }
+
+        .security-note {
+            font-size: 12px; /* 1.15倍 */
+            color: var(--help-text-color);
+            line-height: 1.5;
+            margin-top: 8px;
+        }
+
+        #toast {
+            visibility: hidden;
+            min-width: 200px;
+            background-color: var(--text-color);
+            color: var(--bg-color);
+            text-align: center;
+            border-radius: 6px;
+            padding: 14px;
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 15px; /* 1.15倍 */
+            font-weight: 500;
+            opacity: 0;
+            transition: 0.3s;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+        }
+        
+        #toast.show { visibility: visible; opacity: 1; transform: translateX(-50%) translateY(-10px); }
+
+        @media (max-width: 900px) {
+            .wrapper { flex-direction: column; }
+            body { padding: 20px 10px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="wrapper">
+    <div class="panel panel-editor">
+        <h2>Prompt Editor</h2>
+
+        <div class="form-group">
+            <label>Favorite Words</label>
+            <div class="add-word-form">
+                <input type="text" id="newWordInput" placeholder="登録したい単語を追加...">
+                <button class="secondary" onclick="addWord()">追加</button>
+            </div>
+            <div id="wordTagContainer" class="word-tag-container"></div>
+        </div>
+
+        <div class="form-group">
+            <label for="mainPrompt">Instruction</label>
+            <textarea id="mainPrompt" rows="6" placeholder="具体的な指示を入力してください..."></textarea>
+            <div class="button-group" style="display:flex; gap:10px; margin-top:8px;">
+                <button class="secondary" onclick="translateText('mainPrompt', 'translateMainBtn')" id="translateMainBtn" style="flex:1;">
+                    指示を英語に翻訳
+                </button>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="boilerplate">Boilerplate</label>
+            <textarea id="boilerplate" rows="5" placeholder="末尾に追加される定型文..."></textarea>
+            <div class="button-group" style="display:flex; gap:10px; margin-top:8px;">
+                <button class="secondary" onclick="translateText('boilerplate', 'translateBoilerplateBtn')" id="translateBoilerplateBtn" style="flex:1;">
+                    定型文を英語に翻訳
+                </button>
+            </div>
+        </div>
+
+        <button onclick="copyCombinedPrompt()" class="primary copy-btn">
+            Combine & Copy
+        </button>
+
+        <div class="backup-area">
+            <div class="backup-controls">
+                <button class="danger" style="padding: 6px 10px; font-size: 13px;" onclick="resetAllText()">リセット</button>
+                <div style="display: flex; gap: 6px;">
+                    <button class="backup-btn" onclick="exportData()">保存</button>
+                    <button class="backup-btn" onclick="document.getElementById('importFile').click()">復元</button>
+                    <input type="file" id="importFile" accept=".json" style="display: none;" onchange="importData(event)">
+                </div>
+            </div>
+            <div class="security-note">
+                データはブラウザ内にのみ保存されます。翻訳機能利用時のみテキストが外部APIへ送信されます。機密情報の入力はお控えください。
+            </div>
+        </div>
+    </div>
+
+    <div class="panel panel-memo">
+        <h2>Memo</h2>
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab(1)" id="tab-btn-1">Tab 1</button>
+            <button class="tab-btn" onclick="switchTab(2)" id="tab-btn-2">Tab 2</button>
+            <button class="tab-btn" onclick="switchTab(3)" id="tab-btn-3">Tab 3</button>
+        </div>
+        <textarea id="memoSpace1" class="memo-textarea active" placeholder="メモを入力..."></textarea>
+        <textarea id="memoSpace2" class="memo-textarea" placeholder="メモを入力..."></textarea>
+        <textarea id="memoSpace3" class="memo-textarea" placeholder="メモを入力..."></textarea>
+    </div>
+</div>
+
+<div id="toast">Copied to clipboard</div>
+
+<script>
+    const boilerplateEl = document.getElementById('boilerplate');
+    const mainPromptEl = document.getElementById('mainPrompt');
+    const memo1El = document.getElementById('memoSpace1');
+    const memo2El = document.getElementById('memoSpace2');
+    const memo3El = document.getElementById('memoSpace3');
+    const wordInputEl = document.getElementById('newWordInput');
+    const wordContainerEl = document.getElementById('wordTagContainer');
+    const toast = document.getElementById('toast');
+
+    let favoriteWords = [];
+
+    window.onload = async () => {
+        if (navigator.storage && navigator.storage.persist) await navigator.storage.persist();
+        boilerplateEl.value = localStorage.getItem('ai_boilerplate_v4') || '';
+        favoriteWords = JSON.parse(localStorage.getItem('ai_words_v4') || '["プログラマー", "要約", "日本語で"]');
+        memo1El.value = localStorage.getItem('ai_memo1_v4') || '';
+        memo2El.value = localStorage.getItem('ai_memo2_v4') || '';
+        memo3El.value = localStorage.getItem('ai_memo3_v4') || '';
+        renderWords();
+    };
+
+    boilerplateEl.addEventListener('input', () => localStorage.setItem('ai_boilerplate_v4', boilerplateEl.value));
+    mainPromptEl.addEventListener('input', () => localStorage.setItem('ai_main_v4', mainPromptEl.value));
+    memo1El.addEventListener('input', () => localStorage.setItem('ai_memo1_v4', memo1El.value));
+    memo2El.addEventListener('input', () => localStorage.setItem('ai_memo2_v4', memo2El.value));
+    memo3El.addEventListener('input', () => localStorage.setItem('ai_memo3_v4', memo3El.value));
+
+    function switchTab(tabNum) {
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('.memo-textarea').forEach(ta => ta.classList.remove('active'));
+        document.getElementById(`tab-btn-${tabNum}`).classList.add('active');
+        document.getElementById(`memoSpace${tabNum}`).classList.add('active');
+    }
+
+    function addWord() {
+        const word = wordInputEl.value.trim();
+        if (word && !favoriteWords.includes(word)) {
+            favoriteWords.push(word);
+            saveWords();
+            renderWords();
+            wordInputEl.value = '';
+        }
+    }
+
+    function removeWord(index, event) {
+        event.stopPropagation();
+        favoriteWords.splice(index, 1);
+        saveWords();
+        renderWords();
+    }
+
+    function saveWords() {
+        localStorage.setItem('ai_words_v4', JSON.stringify(favoriteWords));
+    }
+
+    function renderWords() {
+        wordContainerEl.innerHTML = favoriteWords.map((word, index) => `
+            <div class="word-tag" onclick="copyToClipboard('${word}')">${word}<span class="delete-btn" onclick="removeWord(${index}, event)">×</span></div>
+        `).join('');
+    }
+
+    function copyToClipboard(text) {
+        navigator.clipboard.writeText(text).then(() => showToast(`Copied`));
+    }
+
+    function copyCombinedPrompt() {
+        const mainText = mainPromptEl.value.trim();
+        const boilerplateText = boilerplateEl.value.trim();
+        let combinedParts = [];
+        if (mainText) combinedParts.push(mainText);
+        if (boilerplateText) combinedParts.push(boilerplateText);
+        const combined = combinedParts.join('\n\n');
+        if (combined) copyToClipboard(combined);
+        else showToast('No text to copy');
+    }
+
+    async function translateText(targetId, btnId) {
+        const targetEl = document.getElementById(targetId);
+        const text = targetEl.value.trim();
+        if (!text) return;
+
+        const btn = document.getElementById(btnId);
+        const originalBtnText = btn.innerText;
+        btn.disabled = true;
+        btn.innerText = 'Translating...';
+
+        try {
+            const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=ja|en`);
+            const data = await res.json();
+            targetEl.value = data.responseData.translatedText;
+            targetEl.dispatchEvent(new Event('input'));
+            showToast('Translated');
+        } catch (e) {
+            showToast('Error');
+        } finally {
+            btn.disabled = false;
+            btn.innerText = originalBtnText;
+        }
+    }
+
+    function exportData() {
+        const dataToSave = {
+            boilerplate: boilerplateEl.value,
+            words: JSON.stringify(favoriteWords),
+            memo1: memo1El.value, memo2: memo2El.value, memo3: memo3El.value
+        };
+        const blob = new Blob([JSON.stringify(dataToSave)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'prompt_editor_backup.json'; a.click();
+        URL.revokeObjectURL(url);
+        showToast('Saved');
+    }
+
+    function importData(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            try {
+                const data = JSON.parse(e.target.result);
+                if(data.boilerplate !== undefined) localStorage.setItem('ai_boilerplate_v4', data.boilerplate);
+                if(data.words !== undefined) localStorage.setItem('ai_words_v4', data.words);
+                if(data.memo1 !== undefined) localStorage.setItem('ai_memo1_v4', data.memo1);
+                if(data.memo2 !== undefined) localStorage.setItem('ai_memo2_v4', data.memo2);
+                if(data.memo3 !== undefined) localStorage.setItem('ai_memo3_v4', data.memo3);
+                location.reload();
+            } catch (error) { alert('読み込みに失敗しました。'); }
+        };
+        reader.readAsText(file);
+        event.target.value = '';
+    }
+
+    function resetAllText() {
+        if (confirm('指示、おまじない、すべてのメモを消去します。よろしいですか？\n(よく使う単語は消えません)')) {
+            mainPromptEl.value = '';
+            boilerplateEl.value = '';
+            memo1El.value = '';
+            memo2El.value = '';
+            memo3El.value = '';
+            localStorage.setItem('ai_boilerplate_v4', '');
+            localStorage.setItem('ai_main_v4', '');
+            localStorage.setItem('ai_memo1_v4', '');
+            localStorage.setItem('ai_memo2_v4', '');
+            localStorage.setItem('ai_memo3_v4', '');
+            showToast('Cleared');
+        }
+    }
+
+    function showToast(msg) {
+        toast.innerText = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    wordInputEl.addEventListener('keypress', (e) => { if (e.key === 'Enter') addWord(); });
+</script>
+
+</body>
+</html>
